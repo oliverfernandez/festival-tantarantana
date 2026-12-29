@@ -17,8 +17,8 @@ description: |
  he inspirado en las listas de Sarris, pero también en un libro que me parece
  una guía singular y muy personal de cine negro: Noir, un libro escrito por José
  Luis Garci, un gran amante y conocedor de este género. En este ciclo he
- seleccionado siete de las consideradas, - por Garci y por la mayoría de críticos
- - más importantes del noir. Todas pertenecen a la época del blanco y negro, la
+ seleccionado siete de las consideradas, - por Garci y por la mayoría de críticos -
+ más importantes del noir. Todas pertenecen a la época del blanco y negro, la
  mayoría de los cincuenta. Tres de ellas de Nicholas Ray, Robert Aldrich i
  Joseph H. Lewis. Sus nombres no estaban en la lista de los directores más
  talentosos de Sarris. En su libro The American Cinema: Directors and

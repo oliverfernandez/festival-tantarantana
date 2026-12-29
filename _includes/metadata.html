@@ -30,8 +30,8 @@
     <title>{{ page.label }} | {{ serieEdition.label }} del {{ site.title }}</title>
     <meta property="og:title" content="{{ page.label }} | {{ serieEdition.label }} del {{ site.title }}">
     <meta property="og:type" content="article">
-    <meta name="og:description" content="{{ page.description | escape  }}">
-    <meta name="description" content="{{ page.description | escape }}">
+    <meta name="og:description" content="{{ page.description | markdownify | strip_html | normalize_whitespace | escape_once }}">
+    <meta name="description" content="{{ page.description | markdownify | strip_html | normalize_whitespace | escape_once }}">
     <meta property="og:image" content="{{ site.url }}/assets/images/members/{{ page.member-id }}.jpg"/>
 {% else %}
     <title>{{site.title}} - {{site.description}}</title>

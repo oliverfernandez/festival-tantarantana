@@ -14,9 +14,9 @@ layout: default
 	<h3 class="serie__member"><a href="{{ member.url }}">{{ member.label }}</a></h3>
 {% endif %}
 
-<p class="serie__description">
-	{{ page.description }}
-</p>
+<div class="serie__description">
+	{{ page.description | markdownify }}
+</div>
 
 {% include movies_grid.html movies=page.movies %}
 
