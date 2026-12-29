@@ -13,7 +13,7 @@ description: |
 
   También celebro películas que nos recuerdan la belleza de este mundo o el placer de los sentidos. En este caso Tantarantana me ha descubierto grandes películas como "La sal de la tierra", "Chocolat" o cualquier película del Studio Ghibli.
 
-  Espero encontrar en "El festín de Babette" una mezcla de ambas cosas, y poder acabar Tantarantana 2027 con una película que nos recuerde que, en este mundo que nos empeñamos a destruir, hay muchas cosas bonitas que merecen ser vividas
+  Espero encontrar en "El festín de Babette" una mezcla de ambas cosas, y poder acabar Tantarantana 2027 con una película que nos recuerde que, en este mundo que nos empeñamos en destruir, hay muchas cosas bonitas que merecen ser vividas.
 movies:
   - movie-id: https://www.filmaffinity.com/es/film218348.html  # El festín de Babette
     member-id: member_oliver
