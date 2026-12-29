@@ -61,7 +61,7 @@ class FilmaffinityPage {
 
   async getTitle(): Promise<string | null> {
     const page = await this.pagePromise
-    return page.$eval('#main-title', (el: Element) => el.textContent?.trim() ?? null).catch(() => null)
+    return page.$eval('#main-title [itemprop=name]', (el: Element) => el.textContent?.trim() ?? null).catch(() => null)
   }
 
   async getOriginalTitle(): Promise<string | null> {
