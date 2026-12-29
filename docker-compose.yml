@@ -1,12 +1,13 @@
-version: "3.9"
 services:
   tantarantana:
     container_name: tantarantana
-    image: jekyll/jekyll:latest
+    # Ruby 3.1: the Jekyll version pinned by github-pages doesn't work with Ruby 3.2+
+    image: ruby:3.1
     ports:
       - "4000:4000"
     volumes:
       - ./:/var/www
+      - bundle:/usr/local/bundle
     working_dir: /var/www
     entrypoint: bash
     command:
@@ -14,3 +15,6 @@ services:
       - |
         bundle install
         bundle exec jekyll serve --host 0.0.0.0 --force_polling --livereload
+
+volumes:
+  bundle:
