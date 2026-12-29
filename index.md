@@ -1,14 +1,14 @@
 ---
 layout: default
-label: XII Edición
+label: XIII Edición
 ---
 
-{% assign edition2026 = site.editions | where:"object-id", "edition_2026"  | first %}
+{% assign edition2027 = site.editions | where:"object-id", "edition_2027"  | first %}
 
-## La selección oficial del 2026
+## La selección oficial del 2027
 
 <ul class="edition--series">
-	{% for editionSerie in edition2026.series %}
+	{% for editionSerie in edition2027.series %}
 		{% assign serie = site.series | where:"object-id", editionSerie.serie-id | first %}
 		<li class="edition--serie">
 			<a class="edition--serie__link" href="{{ serie.url }}">{{ serie.label }}</a>
@@ -23,7 +23,7 @@ De aquí y de allá. Amantes del cine clásico, el americano más comercial o el
 El **Festival de Tantarantana** no sería posible sin su maravilloso jurado.
 
 <ul class="edition--members tantarantana--grid">
-	{% for editionMember in edition2026.members %}
+	{% for editionMember in edition2027.members %}
 		{% assign member = site.members | where:"object-id", editionMember.member-id | first %}
 		<li class="edition--member tantarantana--grid-item">
 			<a class="edition--member__link" href="{{ member.url }}">
@@ -32,7 +32,7 @@ El **Festival de Tantarantana** no sería posible sin su maravilloso jurado.
 					{{ member.label }}
 				</div>				
 			</a>
-			{% if edition2026.presidents-id contains member.object-id %}
+			{% if edition2027.presidents-id contains member.object-id %}
 				<img class="edition--members__president_badge" src="/assets/images/badge.png" title="President">
 			{% endif %}
 		</li>
