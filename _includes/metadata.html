@@ -36,17 +36,17 @@
   {%- assign metaType = "article" -%}
   {%- assign metaYear = page.edition-id | remove: "edition_" -%}
   {%- capture metaPeriod -%}{{ page.label }}{% unless page.label contains metaYear %} {{ metaYear }}{% endunless %}{%- endcapture -%}
-  {%- capture metaTitle -%}{{ page.name | default: "Tantarantana" }} · {{ metaPeriod }}{%- endcapture -%}
+  {%- assign metaMember = nil -%}
+  {%- if page.member-id -%}
+    {%- assign metaMember = site.members | where: "object-id", page.member-id | first -%}
+  {%- endif -%}
+  {%- capture metaTitle -%}{{ page.name | default: "Tantarantana" }}{% if metaMember %}, {% if page.label == "Inauguración" or page.label == "Clausura" %}elegida {% endif %}por {{ metaMember.label }}{% endif %} · {{ metaPeriod }}{%- endcapture -%}
 
-  {%- comment -%} The cycle's own text or, when it has none, its member and movies {%- endcomment -%}
+  {%- comment -%} The cycle's own text or, when it has none, its movies {%- endcomment -%}
   {%- assign metaDescription = page.description | markdownify | replace: "</h3>", ".</h3>" | strip_html | normalize_whitespace -%}
   {%- if metaDescription == "" -%}
-    {%- assign metaMember = nil -%}
-    {%- if page.member-id -%}
-      {%- assign metaMember = site.members | where: "object-id", page.member-id | first -%}
-    {%- endif -%}
     {%- capture metaDescription -%}
-      {% if metaMember %}Ciclo de {{ metaMember.label }}{% else %}Películas del ciclo{% endif %}: {% for serieMovie in page.movies -%}
+      Películas del ciclo: {% for serieMovie in page.movies -%}
         {%- assign metaMovie = serieMovie -%}
         {%- if serieMovie.movie-id -%}
           {%- assign metaMovie = site.movies | where: "object-id", serieMovie.movie-id | first -%}
