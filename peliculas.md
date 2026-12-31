@@ -1,6 +1,7 @@
 ---
 layout: default
 label: Todas las películas
+description: Todas las películas proyectadas en el Festival de cine Tantarantana desde 2014, con buscador por título y director.
 ---
 
 <style>

@@ -1,43 +1,140 @@
-<meta property="og:locale" content="es_ES">
-<meta property="og:url" content="{{site.url}}{{page.url}}">
-<link rel="canonical" href="{{site.url}}{{page.url}}">
-<meta property="og:site_name" content="Festival de cine Tantarantana">
+{%- comment -%}
+  <title>, description, Open Graph and X card tags.
+  Each page type sets: metaTitle, metaDescription, metaImage (absolute URL; the share image when nil),
+  metaImageAlt and metaType. The tags are rendered once, at the end.
+{%- endcomment -%}
+{%- assign metaTitle = nil -%}
+{%- assign metaDescription = nil -%}
+{%- assign metaImage = nil -%}
+{%- assign metaImageAlt = nil -%}
+{%- assign metaType = "website" -%}
 
-{% if page.collection == "editions" %}
-    <title>{{page.label}} del {{site.title}}</title>
-    <meta property="og:title" content="{{page.label}} del {{site.title}}">
-    <meta property="og:type" content="website">
-    <meta name="og:description" content="{{ page.label }}">
-    <meta name="description" content="{{ page.label }}">
-    <meta property="og:image" content="{{ site.url }}/assets/images/logo-600.png"/>
-{% elsif page.collection == "members" %}
-    <title>{{page.label}} | {{site.title}} - {{site.description}}</title>
-    <meta property="og:title" content="{{ page.label }} | {{ site.title }} - {{ site.description }}">
-    <meta property="og:type" content="website">
-    <meta name="og:description" content="{{ page.label }} | Conoce al jurado del Festival de cine Tantarantana">
-    <meta name="description" content="{{ page.label }} | Conoce al jurado del Festival de cine Tantarantana">
-    <meta property="og:image" content="{{ site.url }}/assets/images/members/{{ page.object-id }}.jpg"/>
-{% elsif page.collection == "movies" %}
-    <title>{{page.label}} | {{site.title}}</title>
-    <meta property="og:title" content="{{ page.label }} | {{ site.title }}">
-    <meta property="og:type" content="article">
-    <meta name="og:description" content="{{ page.synopsis | escape  }}">
-    <meta name="description" content="{{ page.synopsis | escape  }}">
-    {% capture ogCover %}{% include cover_url.html movie=page %}{% endcapture %}
-    <meta property="og:image" content="{% if ogCover contains "://" %}{{ ogCover }}{% else %}{{ site.url }}{{ ogCover }}{% endif %}"/>
-{% elsif page.collection == "series" %}
-    {% assign serieEdition = site.editions | where:"object-id", page.edition-id | first %}
-    <title>{{ page.label }} | {{ serieEdition.label }} del {{ site.title }}</title>
-    <meta property="og:title" content="{{ page.label }} | {{ serieEdition.label }} del {{ site.title }}">
-    <meta property="og:type" content="article">
-    <meta name="og:description" content="{{ page.description | markdownify | strip_html | normalize_whitespace | escape_once }}">
-    <meta name="description" content="{{ page.description | markdownify | strip_html | normalize_whitespace | escape_once }}">
-    <meta property="og:image" content="{{ site.url }}/assets/images/members/{{ page.member-id }}.jpg"/>
-{% else %}
-    <title>{{site.title}} - {{site.description}}</title>
-    <meta property="og:title" content="{{site.title}} - {{site.description}}">
-    <meta property="og:type" content="website">
-    <meta name="og:description" content="Selección oficial y jurado de la {{site.description}} del Festival de cine Tantarantana">
-    <meta name="description" content="Selección oficial y jurado de la {{site.description}} del Festival de cine Tantarantana">
-    <meta property="og:image" content="{{ site.url }}/assets/images/logo-600.png"/>
-{% endif %}	
+{%- if page.collection == "editions" or page.url == "/" -%}
+  {%- if page.collection == "editions" -%}
+    {%- assign metaEdition = page -%}
+    {%- capture metaTitle -%}Tantarantana {{ page.name }} · {{ page.label }}{%- endcapture -%}
+  {%- else -%}
+    {%- assign metaEdition = site.editions | where: "label", site.description | first -%}
+    {%- capture metaTitle -%}{{ site.title }} - {{ site.description }}{%- endcapture -%}
+  {%- endif -%}
+
+  {%- assign metaMovieCount = 0 -%}
+  {%- for editionSerie in metaEdition.series -%}
+    {%- assign metaSerie = site.series | where: "object-id", editionSerie.serie-id | first -%}
+    {%- assign metaMovieCount = metaMovieCount | plus: metaSerie.movies.size -%}
+  {%- endfor -%}
+  {%- capture metaDescription -%}
+    La selección oficial de {{ metaEdition.name }}: {{ metaEdition.series.size }} ciclos y {{ metaMovieCount }} películas elegidas por nuestro jurado.
+    {%- if page.collection == "editions" and page.presidents-id.size > 0 %} Presidencia: {% for presidentId in page.presidents-id -%}
+        {%- assign metaMember = site.members | where: "object-id", presidentId | first -%}
+        {{ metaMember.label }}{% unless forloop.last %} y {% endunless %}
+      {%- endfor -%}.
+    {%- endif -%}
+  {%- endcapture -%}
+
+{%- elsif page.collection == "series" -%}
+  {%- assign metaType = "article" -%}
+  {%- assign metaYear = page.edition-id | remove: "edition_" -%}
+  {%- capture metaPeriod -%}{{ page.label }}{% unless page.label contains metaYear %} {{ metaYear }}{% endunless %}{%- endcapture -%}
+  {%- capture metaTitle -%}{{ page.name | default: "Tantarantana" }} · {{ metaPeriod }}{%- endcapture -%}
+
+  {%- comment -%} The cycle's own text or, when it has none, its member and movies {%- endcomment -%}
+  {%- assign metaDescription = page.description | markdownify | replace: "</h3>", ".</h3>" | strip_html | normalize_whitespace -%}
+  {%- if metaDescription == "" -%}
+    {%- assign metaMember = nil -%}
+    {%- if page.member-id -%}
+      {%- assign metaMember = site.members | where: "object-id", page.member-id | first -%}
+    {%- endif -%}
+    {%- capture metaDescription -%}
+      {% if metaMember %}Ciclo de {{ metaMember.label }}{% else %}Películas del ciclo{% endif %}: {% for serieMovie in page.movies -%}
+        {%- assign metaMovie = serieMovie -%}
+        {%- if serieMovie.movie-id -%}
+          {%- assign metaMovie = site.movies | where: "object-id", serieMovie.movie-id | first -%}
+        {%- endif -%}
+        {{ metaMovie.name }}{% unless forloop.last %}, {% endunless %}
+      {%- endfor -%}.
+    {%- endcapture -%}
+  {%- endif -%}
+
+  {%- assign metaMovie = page.movies | first -%}
+  {%- if metaMovie.movie-id -%}
+    {%- assign metaMovie = site.movies | where: "object-id", metaMovie.movie-id | first -%}
+  {%- endif -%}
+  {%- if metaMovie.tmdb.poster -%}
+    {%- assign metaImage = metaMovie.tmdb.poster | replace: "/w342/", "/w780/" -%}
+    {%- capture metaImageAlt -%}Póster de {{ metaMovie.name }}{%- endcapture -%}
+  {%- endif -%}
+
+{%- elsif page.collection == "movies" -%}
+  {%- assign metaType = "video.movie" -%}
+  {%- capture metaTitle -%}{{ page.label }} ({{ page.year }}), de {{ page.director }}{%- endcapture -%}
+
+  {%- comment -%} Movies shown in several editions: the latest one {%- endcomment -%}
+  {%- assign metaSerieId = page.serie-ids | last | default: page.serie-id -%}
+  {%- assign metaSerie = site.series | where: "object-id", metaSerieId | first -%}
+  {%- assign metaSerieMovie = metaSerie.movies | where: "movie-id", page.object-id | first -%}
+  {%- assign metaMemberId = metaSerieMovie.member-id | default: metaSerie.member-id -%}
+  {%- assign metaMember = nil -%}
+  {%- if metaMemberId -%}
+    {%- assign metaMember = site.members | where: "object-id", metaMemberId | first -%}
+  {%- endif -%}
+  {%- capture metaDescription -%}
+    {%- if metaSerie -%}
+      {%- if metaSerie.label == "Inauguración" or metaSerie.label == "Clausura" -%}
+        {{ metaSerie.label }} de {% elsif metaSerie.name -%}
+        Ciclo “{{ metaSerie.name }}” de {% endif -%}
+      Tantarantana {{ metaSerie.edition-id | remove: "edition_" }}{% if metaMember %}, elegida por {{ metaMember.label }}{% endif %}. {% endif -%}
+    {{ page.synopsis | truncatewords: 25, "…" }}
+  {%- endcapture -%}
+
+  {%- if page.tmdb.poster -%}
+    {%- assign metaImage = page.tmdb.poster | replace: "/w342/", "/w780/" -%}
+    {%- capture metaImageAlt -%}Póster de {{ page.label }}{%- endcapture -%}
+  {%- endif -%}
+
+{%- elsif page.collection == "members" -%}
+  {%- capture metaTitle -%}{{ page.label }} · Jurado de Tantarantana{%- endcapture -%}
+  {%- assign metaMemberSeries = site.series | where: "member-id", page.object-id -%}
+  {%- capture metaDescription -%}
+    Conoce a {{ page.label }}, del jurado del {{ site.title }}.
+    {%- if metaMemberSeries.size > 0 %} Ha presentado {{ metaMemberSeries.size }} ciclo{% if metaMemberSeries.size > 1 %}s{% endif %}.{% endif -%}
+  {%- endcapture -%}
+
+  {%- capture metaPhoto -%}/assets/images/members/{{ page.object-id }}.jpg{%- endcapture -%}
+  {%- assign metaPhotoFile = site.static_files | where: "path", metaPhoto | first -%}
+  {%- if metaPhotoFile -%}
+    {%- assign metaImage = metaPhoto | prepend: site.url -%}
+    {%- assign metaImageAlt = page.label -%}
+  {%- endif -%}
+
+{%- else -%}
+  {%- assign metaTitle = page.label | default: site.title -%}
+  {%- capture metaDefaultDescription -%}{{ site.title }} - {{ site.description }}{%- endcapture -%}
+  {%- assign metaDescription = page.description | default: metaDefaultDescription -%}
+{%- endif -%}
+
+{%- assign metaTitle = metaTitle | strip | escape_once -%}
+{%- assign metaDescription = metaDescription | normalize_whitespace | truncatewords: 50, "…" | escape_once -%}
+{%- if page.collection == "series" -%}
+  {%- assign metaDescription = metaDescription | truncatewords: 30, "…" -%}
+{%- endif -%}
+    <title>{{ metaTitle }}{% unless metaTitle contains site.title %} | {{ site.title }}{% endunless %}</title>
+    <meta name="description" content="{{ metaDescription }}">
+    <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+    <meta property="og:site_name" content="{{ site.title }}">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:type" content="{{ metaType }}">
+    <meta property="og:url" content="{{ site.url }}{{ page.url }}">
+    <meta property="og:title" content="{{ metaTitle }}">
+    <meta property="og:description" content="{{ metaDescription }}">
+{%- if metaImage %}
+    <meta property="og:image" content="{{ metaImage }}">
+    <meta property="og:image:alt" content="{{ metaImageAlt | escape_once }}">
+    <meta name="twitter:card" content="summary">
+{%- else %}
+    <meta property="og:image" content="{{ site.url }}/assets/images/share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ site.title }}">
+    <meta name="twitter:card" content="summary_large_image">
+{%- endif %}

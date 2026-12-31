@@ -1,6 +1,7 @@
 ---
 layout: default
 label: 67 edición Festival Internacional de Cine de Cork
+description: Las películas de la 67 edición del Festival Internacional de Cine de Cork.
 ---
 
 <img src="https://corkfilmfest.org/app/uploads/2022/10/Ciff-Website-Banner-2560x854px-1536x512.jpg">

@@ -1,6 +1,7 @@
 ---
 layout: default
 label: Reglamento
+description: "Cómo funciona el Festival de cine Tantarantana: ciclos, jurado, votaciones y premios."
 ---
 
 <ul class="regulation--toc">
